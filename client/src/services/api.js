@@ -1,5 +1,7 @@
 
-const API_URL = "http://localhost:5000/api";
+const API_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:5000/api"
+).replace(/\/+$/, "");
 
 // CUSTOMER SESSION
 export const getToken = () => localStorage.getItem("swiftship_token");
@@ -12,13 +14,11 @@ export const getUser = () => {
   }
 };
 
-export const saveToken = (token) => {
+export const saveToken = (token) =>
   localStorage.setItem("swiftship_token", token);
-};
 
-export const saveUser = (user) => {
+export const saveUser = (user) =>
   localStorage.setItem("swiftship_user", JSON.stringify(user));
-};
 
 export const removeToken = () => {
   localStorage.removeItem("swiftship_token");
@@ -99,13 +99,16 @@ export const logoutUser = () => removeToken();
 
 // ADMIN AUTH
 export const adminLoginUser = async (email, password) => {
-  const data = await apiRequest("/auth/admin-login", {
-    method: "POST",
-    body: JSON.stringify({ email, password }),
-  });
+  const data = await apiRequest(
+    "/auth/admin-login",
+    {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    },
+    null
+  );
 
   saveAdminSession(data.token, data.user);
-
   return data;
 };
 
@@ -151,14 +154,12 @@ export const assignAdminShipmentCourier = (id, courier) =>
     },
     getAdminToken()
   );
+
 // CUSTOMER WALLET
-export const getWallet = () =>
-  apiRequest("/wallet");
+export const getWallet = () => apiRequest("/wallet");
 
 export const rechargeWallet = (amount) =>
   apiRequest("/wallet/recharge", {
     method: "POST",
     body: JSON.stringify({ amount }),
   });
-  
-  
