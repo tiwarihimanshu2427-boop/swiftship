@@ -1,0 +1,90 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["swiftship"]
+}
+
+model User {
+  id                 String              @id @default(uuid())
+  name               String
+  email              String              @unique
+  password           String
+  phone              String?
+  company            String?
+  role               String              @default("USER")
+  walletBalance      Float               @default(0)
+  shipments          Shipment[]
+  walletTransactions WalletTransaction[]
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  @@schema("swiftship")
+}
+
+model Shipment {
+  id             String @id @default(uuid())
+  trackingNumber String @unique
+  userId         String
+  user           User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  senderName         String
+  senderPhone        String
+  senderAddress      String
+  receiverName       String
+  receiverPhone      String
+  receiverAddress    String
+  pickupCity         String
+  deliveryCity       String
+  weight             Float
+  packageType        String
+  paymentType        String
+  amount             Float               @default(0)
+  status             String              @default("PENDING")
+  courier            String?
+  events             ShipmentEvent[]
+  walletTransactions WalletTransaction[]
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  @@index([userId])
+  @@schema("swiftship")
+}
+
+model ShipmentEvent {
+  id          String   @id @default(uuid())
+  shipmentId  String
+  shipment    Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  status      String
+  location    String?
+  description String?
+  createdAt   DateTime @default(now())
+
+  @@index([shipmentId])
+  @@schema("swiftship")
+}
+
+model WalletTransaction {
+  id     String @id @default(uuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  shipmentId String?
+  shipment   Shipment? @relation(fields: [shipmentId], references: [id], onDelete: SetNull)
+
+  type         String
+  amount       Float
+  balanceAfter Float
+  status       String   @default("SUCCESS")
+  description  String?
+  createdAt    DateTime @default(now())
+
+  @@index([userId])
+  @@index([shipmentId])
+  @@index([createdAt])
+  @@schema("swiftship")
+}
